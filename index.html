@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Audit Ready? — The Compliance Evidence Challenge</title>
+
+<style>
+:root{
+  --vone:#4797cd;
+  --bg:#0c1222;
+  --card:#1a2338;
+  --text:#eef3f8;
+  --muted:#aab4c3;
+  --border:#2b3550;
+  --good:#2ecc71;
+  --warn:#f1c40f;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:radial-gradient(900px 500px at 20% 10%, rgba(71,151,205,.25), transparent 60%), var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.app{
+  width:100%;
+  max-width:980px;
+  background:rgba(12,18,34,.95);
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+}
+
+header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+}
+header h1{margin:0;font-size:18px}
+header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+
+main{
+  padding:20px;
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  gap:18px;
+}
+@media(max-width:900px){ main{grid-template-columns:1fr} }
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+}
+
+.howto{
+  background:rgba(71,151,205,.12);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:14px;
+}
+.howto h2{margin:0 0 6px;font-size:14px}
+.howto ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.howto li{margin:6px 0}
+
+h3{margin:0 0 8px;font-size:16px}
+p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
+
+.scenario{
+  font-size:15px;
+  color:var(--text);
+  margin-bottom:12px;
+}
+
+.buttons{display:grid;gap:10px}
+button{
+  background:#10172a;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px;
+  border-radius:14px;
+  font-size:14px;
+  cursor:pointer;
+}
+button:hover{border-color:var(--vone)}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.feedback{
+  display:none;
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  font-size:13px;
+  line-height:1.35;
+  white-space:pre-wrap;
+}
+.feedback.good{background:rgba(46,204,113,.12)}
+.feedback.warn{background:rgba(241,196,15,.12)}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.btn{
+  background:#0f172a;
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:13px;
+}
+.btn.primary{
+  background:rgba(71,151,205,.22);
+  border-color:rgba(71,151,205,.55);
+}
+
+.sidebar h4{font-size:13px;margin:0 0 8px}
+.meter{
+  height:10px;
+  background:#0f172a;
+  border:1px solid var(--border);
+  border-radius:999px;
+  overflow:hidden;
+}
+.fill{height:100%;background:var(--vone);width:0%}
+
+.stat{margin-top:14px;font-size:13px}
+.stat strong{display:block;font-size:18px;margin-top:4px}
+
+.codebox{
+  display:none;
+  margin-top:14px;
+  padding:12px;
+  border:1px dashed var(--border);
+  border-radius:12px;
+  background:#0f172a;
+}
+.code{
+  font-family:monospace;
+  font-size:16px;
+  margin-top:6px;
+}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+
+<body>
+<div class="app">
+<header>
+  <h1>Audit Ready? — The Compliance Evidence Challenge</h1>
+  <p>Week 5 · Compliance, documentation, and audit readiness for AI systems</p>
+</header>
+
+<main>
+<section class="card">
+  <div class="howto">
+    <h2>How to play</h2>
+    <ul>
+      <li>You are preparing an AI system for compliance review.</li>
+      <li>For each situation, choose the evidence that best demonstrates responsibility.</li>
+      <li>Your choices affect audit readiness and trust.</li>
+    </ul>
+  </div>
+
+  <h3 id="title"></h3>
+  <p class="scenario" id="scenario"></p>
+
+  <div class="buttons" id="choices"></div>
+  <div class="feedback" id="feedback"></div>
+
+  <div class="actions">
+    <button class="btn primary" id="nextBtn" disabled>Continue</button>
+    <button class="btn" id="restartBtn">Restart</button>
+  </div>
+
+  <div class="codebox" id="codeBox">
+    <strong>Completion Code</strong>
+    <div class="code" id="code"></div>
+    <p class="small" id="scoreMeaning"></p>
+    <div class="actions">
+      <button class="btn primary" onclick="location.reload()">Play Again</button>
+      <a class="btn" href="https://voneacademy.com/courses">Exit</a>
+    </div>
+  </div>
+</section>
+
+<aside class="card sidebar">
+  <h4>Audit Readiness</h4>
+  <div class="meter"><div class="fill" id="auditFill"></div></div>
+
+  <div class="stat">
+    Score
+    <strong id="score">0</strong>
+  </div>
+
+  <div class="stat">
+    Status
+    <strong id="status">Preparing</strong>
+  </div>
+
+  <p class="small">
+    Audit readiness depends on clear documentation, controls, and evidence — not assumptions.
+  </p>
+</aside>
+</main>
+</div>
+
+<script>
+const scenarios=[
+{
+ title:"Scenario 1: AI Decision Review",
+ text:"An AI system makes automated recommendations that affect customers. An auditor asks how decisions are governed.",
+ correct:0,
+ options:[
+  "Documented policies, human review procedures, and decision logs",
+  "Verbal explanations from developers",
+  "Marketing materials describing the AI"
+ ],
+ explain:"Auditors rely on documented policies, controls, and evidence — not informal explanations."
+},
+{
+ title:"Scenario 2: Internal Audit Preparation",
+ text:"Leadership wants assurance before an external audit.",
+ correct:0,
+ options:[
+  "Conduct an internal review and collect evidence of controls",
+  "Wait for the external audit to identify issues",
+  "Assume compliance because no incidents occurred"
+ ],
+ explain:"Internal audits help organizations find and fix gaps before external review."
+},
+{
+ title:"Scenario 3: Data Usage Compliance",
+ text:"An AI model uses customer data. Regulators ask how consent and data use are managed.",
+ correct:0,
+ options:[
+  "Data handling policies, consent records, and access controls",
+  "A statement that data improves accuracy",
+  "Developer notes without approval"
+ ],
+ explain:"Compliance requires proof that data is handled responsibly and lawfully."
+},
+{
+ title:"Scenario 4: Control Effectiveness",
+ text:"Auditors ask how you know AI controls are working.",
+ correct:0,
+ options:[
+  "Monitoring reports, testing results, and review logs",
+  "Trust in the system design",
+  "One-time approval from leadership"
+ ],
+ explain:"Effective controls must be tested and monitored over time."
+},
+{
+ title:"Scenario 5: External Audit Request",
+ text:"An external auditor requests evidence of AI governance.",
+ correct:0,
+ options:[
+  "Policies, procedures, risk assessments, and evidence logs",
+  "A verbal walkthrough of the system",
+  "Screenshots without context"
+ ],
+ explain:"External audits rely on structured, repeatable evidence."
+}
+];
+
+let idx=0;
+let score=0;
+
+const titleEl=document.getElementById("title");
+const scenarioEl=document.getElementById("scenario");
+const choicesEl=document.getElementById("choices");
+const feedbackEl=document.getElementById("feedback");
+const nextBtn=document.getElementById("nextBtn");
+const restartBtn=document.getElementById("restartBtn");
+
+const auditFill=document.getElementById("auditFill");
+const scoreEl=document.getElementById("score");
+const statusEl=document.getElementById("status");
+
+const codeBox=document.getElementById("codeBox");
+const codeEl=document.getElementById("code");
+const scoreMeaningEl=document.getElementById("scoreMeaning");
+
+function render(){
+ const s=scenarios[idx];
+ titleEl.textContent=s.title;
+ scenarioEl.textContent=s.text;
+ feedbackEl.style.display="none";
+ nextBtn.disabled=true;
+ choicesEl.innerHTML="";
+ s.options.forEach((o,i)=>{
+  const b=document.createElement("button");
+  b.textContent=o;
+  b.onclick=()=>select(i);
+  choicesEl.appendChild(b);
+ });
+}
+
+function select(i){
+ const s=scenarios[idx];
+ const correct=i===s.correct;
+ score+=correct?20:8;
+ score=Math.min(score,100);
+ auditFill.style.width=score+"%";
+ scoreEl.textContent=score;
+ statusEl.textContent=score>=80?"Audit Ready":"Needs Documentation";
+
+ feedbackEl.className="feedback "+(correct?"good":"warn");
+ feedbackEl.textContent=(correct?"✅ Appropriate evidence.\n\n":"⚠️ Insufficient evidence.\n\n")+s.explain;
+ feedbackEl.style.display="block";
+
+ [...choicesEl.children].forEach(b=>b.disabled=true);
+ nextBtn.disabled=false;
+}
+
+nextBtn.onclick=()=>{
+ idx++;
+ if(idx<scenarios.length){
+  render();
+ }else{
+  finish();
+ }
+};
+
+function finish(){
+ titleEl.textContent="Compliance Review Complete";
+ scenarioEl.textContent="You evaluated how organizations demonstrate compliance and audit readiness for AI systems.";
+ choicesEl.innerHTML="";
+ feedbackEl.style.display="none";
+ nextBtn.style.display="none";
+ restartBtn.style.display="none";
+
+ const code="VONE-AI-W5-"+score+"-"+Math.floor(100+Math.random()*900);
+ codeEl.textContent=code;
+
+ scoreMeaningEl.textContent=
+  score>=80
+   ?"Strong result: You understand how documentation and evidence support trustworthy AI."
+   :score>=60
+    ?"Good foundation: Review audit readiness and evidence expectations."
+    :"Starter level: Replay and focus on policies, controls, and proof.";
+
+ codeBox.style.display="block";
+ statusEl.textContent="Completed";
+}
+
+restartBtn.onclick=()=>location.reload();
+render();
+</script>
+</body>
+</html>
